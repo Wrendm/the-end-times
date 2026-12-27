@@ -5,14 +5,28 @@ import { AuthContext } from "../../../context/authcontext";
 import useAxiosFetch from "../../../hooks/useAxiosFetch";
 import type { CategoryType } from "../../../types/index";
 
+const CREATE_POST_DRAFT_KEY = "createPostDraft";
+
+const emptyForm = {
+    title: "",
+    postCategory: "",
+    postContent: "",
+    videoSrc: "",
+    published: false,
+};
+
+// Preserve post draft in session storage to survive opening the external file picker on mobile
+function loadDraft(): typeof emptyForm {
+    try {
+        const saved = sessionStorage.getItem(CREATE_POST_DRAFT_KEY);
+        return saved ? { ...emptyForm, ...JSON.parse(saved) } : emptyForm;
+    } catch {
+        return emptyForm;
+    }
+}
+
 export default function CreatePost() {
-    const [form, setForm] = useState({
-        title: "",
-        postCategory: "",
-        postContent: "",
-        videoSrc: "",
-        published: false,
-    });
+    const [form, setForm] = useState(loadDraft);
     const [file, setFile] = useState<File | null>(null);
     const [error, setError] = useState("");
     const [errors, setErrors] = useState<string[]>([]);
@@ -24,17 +38,6 @@ export default function CreatePost() {
 
     const auth = useContext(AuthContext);
     if (!auth) throw new Error("AuthContext not found");
-
-    if (auth.loading) {
-        return (
-            <div className="loader-wrapper">
-                <div className="loader"></div>
-            </div>);
-    }
-
-    if (!auth.user) {
-        return <div>Not authenticated</div>;
-    }
 
     const { data: categoryData, fetchError, isLoading } =
         useAxiosFetch<CategoryType[]>(`/categories`);
@@ -64,6 +67,30 @@ export default function CreatePost() {
         }
     }, [success, navigate]);
 
+    useEffect(() => {
+        try {
+            const draft = JSON.stringify(form);
+            if (draft === JSON.stringify(emptyForm)) {
+                sessionStorage.removeItem(CREATE_POST_DRAFT_KEY);
+            } else {
+                sessionStorage.setItem(CREATE_POST_DRAFT_KEY, draft);
+            }
+        } catch {
+            // storage unavailable (private mode / quota) - ignore
+        }
+    }, [form]);
+
+    if (auth.loading) {
+        return (
+            <div className="loader-wrapper">
+                <div className="loader"></div>
+            </div>);
+    }
+
+    if (!auth.user) {
+        return <div>Not authenticated</div>;
+    }
+
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
     ) => {
@@ -91,7 +118,7 @@ export default function CreatePost() {
 
             setSuccess(true);
             setError("");
-            setForm({ title: "", postCategory: "", postContent: "", videoSrc: "", published: false });
+            setForm(emptyForm);
             setFile(null);
         } catch (err: any) {
             const res = err.response?.data;
@@ -140,7 +167,7 @@ export default function CreatePost() {
                 </select>
                 <Link to={`/categories/create`} className='readmore'><p>Is something missing? Submit an option!</p></Link>
                 <label>Image</label>
-                <input type="file" onChange={handleFileChange} />
+                <input type="file" accept="image/*" onChange={handleFileChange} />
                 <label>Post Content</label>
                 <textarea
                     name="postContent"
