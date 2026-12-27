@@ -29,8 +29,6 @@ export default function CreatePost() {
         return (
             <div className="loader-wrapper">
                 <div className="loader"></div>
-                <p>Don't worry, it'll load, it just takes a second because I'm on the free tier :P</p>
-                <p>Tell enough of your friends and maybe I'll start paying for it</p>
             </div>);
     }
 
@@ -122,8 +120,6 @@ export default function CreatePost() {
             {loading && (
                 <div className="loader-wrapper">
                     <div className="loader"></div>
-                    <p>Don't worry, it'll load, it just takes a second because I'm on the free tier :P</p>
-                    <p>Tell enough of your friends and maybe I'll start paying for it</p>
                 </div>)}
             <form onSubmit={handleSubmit}>
                 <label>Title</label>

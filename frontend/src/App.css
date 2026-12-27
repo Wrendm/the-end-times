@@ -7,6 +7,7 @@
   --color-light: #fff;
   --color-muted: #828e82;
   --color-bg: #efefef;
+  --color-accent: #ae72f9;
   --color-border: #ccc;
   --color-danger: crimson;
 }
@@ -340,7 +341,21 @@ a:hover {
 }
 
 .AccountAction button:hover {
+  color: var(--color-danger);
+}
+
+.ProfileActionsWrapper .AccountAction {
+  background-color: var(--color-accent);
   color: var(--color-light);
+}
+
+.ProfileActionsWrapper .AccountAction a:hover {
+  color: var(--color-accent);
+}
+
+.ProfileActionsWrapper .AccountAction:hover {
+  background-color: var(--color-light);
+  color: var(--color-accent);
 }
 
 /* =========================
