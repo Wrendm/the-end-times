@@ -156,7 +156,7 @@ a:hover {
 .Header h1:focus,
 .Header h1:hover a,
 .Header h1:focus a {
-  color: #E0E0E0;
+  color: var(--color-accent);;
   cursor: pointer;
 }
 
@@ -373,6 +373,10 @@ a:hover {
   background-color: var(--color-dark);
   color: #fafafa;
   display: grid;
+}
+
+.ProfileInfo h4{
+  color: var(--color-accent);
 }
 
 .ProfileActionsWrapper {
