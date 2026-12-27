@@ -22,7 +22,7 @@ const PostPage = () => {
       emptyMessage="That post fell in the void!"
     >
       {post && (
-        <div className="ContentArea">
+        <div className="ContentArea PostPage">
           <h1>{post.title || 'Untitled'}</h1>
           <div>
             {post.user?.id ? (

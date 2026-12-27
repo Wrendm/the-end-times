@@ -116,7 +116,7 @@ a:hover {
 
 @media (max-width: 768px) {
   .Header .TopRow .middle {
-    flex:4;
+    flex: 4;
   }
 
   .TopRow {
@@ -156,7 +156,8 @@ a:hover {
 .Header h1:focus,
 .Header h1:hover a,
 .Header h1:focus a {
-  color: var(--color-accent);;
+  color: var(--color-accent);
+  ;
   cursor: pointer;
 }
 
@@ -375,7 +376,7 @@ a:hover {
   display: grid;
 }
 
-.ProfileInfo h4{
+.ProfileInfo h4 {
   color: var(--color-accent);
 }
 
@@ -465,6 +466,10 @@ a:hover {
   }
 }
 
+.PostPage .ContentRow {
+  margin: 20px auto;
+}
+
 .ContentRow .title h4 {
   max-width: 400px;
   font-size: 22px;
@@ -474,6 +479,19 @@ a:hover {
 
 .ContentRow p {
   margin: 10px 0;
+}
+
+
+@media (min-width: 768px) {
+  .PostPage .ContentRow {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .PostPage .textcontent {
+    align-content: center;
+    margin: auto;
+  }
 }
 
 /* =========================
