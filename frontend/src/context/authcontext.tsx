@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import api, { setAccessToken } from "../api/axios";
+import api, { setAccessToken, setLogoutHandler } from "../api/axios";
 import type { UserType } from "../types";
 
 type AuthContextType = {
@@ -17,20 +17,6 @@ type Props = {
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
-
-/* ---------------------------
-   Axios → React bridge
-----------------------------*/
-
-let logoutHandler: (() => void) | null = null;
-
-export const setLogoutHandler = (fn: () => void) => {
-  logoutHandler = fn;
-};
-
-export const triggerLogout = () => {
-  logoutHandler?.();
-};
 
 /* ---------------------------
    Provider

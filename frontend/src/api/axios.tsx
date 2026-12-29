@@ -21,14 +21,23 @@ const api: AxiosInstance = axios.create({
 
 let accessToken: string | null = null;
 let isRefreshing = false;
-let queue: Array<(token: string) => void> = [];
+type Pending = {
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+};
+let queue: Pending[] = [];
+
+let logoutHandler: (() => void) | null = null;
+export const setLogoutHandler = (fn: () => void) => {
+  logoutHandler = fn;
+};
 
 // expose setter for login
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
 };
 
-// attach token
+// attach token to request headers
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
@@ -36,7 +45,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// response interceptor
+// response interceptor for handling 401 errors and refreshing tokens
 api.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
@@ -78,17 +87,14 @@ api.interceptors.response.use(
           return Promise.reject(error);
         }
 
-        return new Promise((resolve) => {
-          queue.push((token: string) => {
-            const retryConfig = {
-              ...config,
-              headers: {
-                ...config.headers,
-                Authorization: `Bearer ${token}`,
-              },
-            };
-
-            resolve(api(retryConfig));
+        return new Promise((resolve, reject) => {
+          queue.push({
+            resolve: (token) =>
+              resolve(api({
+                ...config,
+                headers: { ...config.headers, Authorization: `Bearer ${token}` },
+              })),
+            reject,
           });
         });
       }
@@ -101,7 +107,7 @@ api.interceptors.response.use(
         const newToken = res.data.data.token;
         accessToken = newToken;
 
-        queue.forEach((cb) => cb(newToken));
+        queue.forEach(({ resolve }) => resolve(newToken));
         queue = [];
 
         const retryConfig = {
@@ -114,8 +120,13 @@ api.interceptors.response.use(
 
         return api(retryConfig);
       } catch (err) {
+        queue.forEach(({ reject }) => reject(err));
         queue = [];
         accessToken = null;
+
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined; // add
+        if (status === 401 || status === 403) logoutHandler?.();                   // add
+
         return Promise.reject(err);
       } finally {
         isRefreshing = false;
