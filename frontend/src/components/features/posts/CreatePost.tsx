@@ -30,6 +30,7 @@ export default function CreatePost() {
     const [file, setFile] = useState<File | null>(null);
     const [error, setError] = useState("");
     const [errors, setErrors] = useState<string[]>([]);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [success, setSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
     const [createdPostId, setCreatedPostId] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export default function CreatePost() {
         if (success) {
             const timer = setTimeout(() => {
                 navigate(`/posts/${createdPostId}`);
-            }, 2000);
+            }, 500);
 
             return () => clearTimeout(timer); // cleanup
         }
@@ -104,6 +105,7 @@ export default function CreatePost() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setIsSubmitting(true);
         try {
             const formData = new FormData();
             formData.append("title", form.title);
@@ -120,10 +122,12 @@ export default function CreatePost() {
             setError("");
             setForm(emptyForm);
             setFile(null);
+            setIsSubmitting(false);
         } catch (err: any) {
             const res = err.response?.data;
             setError(res?.message || "Creation failed");
             setErrors(Array.isArray(res?.errors) ? res.errors : []);
+            setIsSubmitting(false);
         }
     };
 
@@ -201,7 +205,9 @@ export default function CreatePost() {
                     </label>
                 </div>
 
-                <button className="fullWidth-btn" type="submit">Create Post</button>
+                <button className="fullWidth-btn" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? 'Creating Post...' : 'Create Post'}
+                </button>
             </form>
         </div>
     );
